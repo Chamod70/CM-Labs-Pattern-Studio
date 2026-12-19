@@ -21,10 +21,13 @@ import { TopBar } from './components/TopBar';
 import { Sidebar } from './components/Sidebar';
 import { PatternStage } from './components/PatternStage';
 import { MotifTab } from './components/tabs/MotifTab';
+import { LibraryTab } from './components/tabs/LibraryTab';
 import { ArrangeTab } from './components/tabs/ArrangeTab';
 import { CanvasTab } from './components/tabs/CanvasTab';
 import { ColorTab } from './components/tabs/ColorTab';
 import { ExportTab } from './components/tabs/ExportTab';
+import { libraryElementToMotif, type LibraryElement } from './utils/elementLibrary';
+import { svgToDataUrl } from './utils/color';
 
 const DEFAULT_ARRANGE: ArrangeConfig = {
   onePerMotif: false,
@@ -290,6 +293,51 @@ export default function App() {
     setSelectedId(id);
   };
 
+  const handleAddLibraryElement = (el: LibraryElement, c1: string, c2: string) => {
+    pushHistory();
+    const motif = libraryElementToMotif(el, c1, c2);
+    setMotifs((prev) => [...prev, motif]);
+    if (mode === 'manual') {
+      const id = `man-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      setManualPlacements((p) => [
+        ...p,
+        {
+          id,
+          motifId: motif.id,
+          x: wrapCoord(tileW / 2 + (Math.random() - 0.5) * 180, tileW),
+          y: wrapCoord(tileH / 2 + (Math.random() - 0.5) * 180, tileH),
+          baseSize: Math.min(tileW, tileH) * 0.22,
+          scale: 1,
+          rotation: 0,
+          zIndex: p.length,
+          isManual: true,
+        },
+      ]);
+      setSelectedId(id);
+    }
+    showToast(`Added "${el.name}" from Library`);
+  };
+
+  const handleUseLibraryAsBg = (el: LibraryElement, c1: string, c2: string) => {
+    pushHistory();
+    const svg = el.buildSvg(c1, c2);
+    setCanvas((prev) => ({
+      ...prev,
+      bgLayer: {
+        ...prev.bgLayer,
+        enabled: true,
+        style: 'custom',
+        kind: 'svg',
+        svgContent: svg,
+        dataUrl: svgToDataUrl(svg),
+        fileName: el.name,
+        color1: c1,
+        color2: c2,
+      },
+    }));
+    showToast(`Set "${el.name}" as Background Motif Layer`);
+  };
+
   const handleDragPlacement = (id: string, nextX: number, nextY: number) => {
     if (mode === 'manual') {
       setManualPlacements((prev) =>
@@ -521,6 +569,12 @@ export default function App() {
               }}
               onAddToCanvas={handleAddMotifToCanvas}
               isProcessing={isProcessing}
+            />
+          )}
+          {activeTab === 'library' && (
+            <LibraryTab
+              onAddElement={handleAddLibraryElement}
+              onUseAsBackground={handleUseLibraryAsBg}
             />
           )}
           {activeTab === 'arrange' && (

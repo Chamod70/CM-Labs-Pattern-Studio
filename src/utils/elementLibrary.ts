@@ -1,0 +1,635 @@
+import type { MotifAsset } from '../types/pattern';
+import { svgToDataUrl } from './color';
+
+export type LibraryCategory = 'geometric' | 'botanical' | 'decorative' | 'background';
+
+export interface LibraryElement {
+  id: string;
+  name: string;
+  category: LibraryCategory;
+  tags: string[];
+  /** Inline SVG body inside 100x100 viewBox using `currentColor` or primary fill/stroke placeholders */
+  buildSvg: (primary: string, secondary: string) => string;
+  isSeamlessBg?: boolean;
+}
+
+export const LIBRARY_CATEGORIES: Array<{ id: 'all' | LibraryCategory; label: string }> = [
+  { id: 'all', label: 'All (80)' },
+  { id: 'geometric', label: 'Geometric' },
+  { id: 'botanical', label: 'Botanical' },
+  { id: 'decorative', label: 'Decorative' },
+  { id: 'background', label: 'BG Fillers' },
+];
+
+const wrapSvg = (inner: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">${inner}</svg>`;
+
+export const ELEMENT_LIBRARY: LibraryElement[] = [
+  // ========================
+  // 1. GEOMETRIC & BAUHAUS (28)
+  // ========================
+  {
+    id: 'geo-circle',
+    name: 'Circle',
+    category: 'geometric',
+    tags: ['dot', 'round', 'ball', 'bauhaus'],
+    buildSvg: (c1) => wrapSvg(`<circle cx="50" cy="50" r="38" fill="${c1}"/>`),
+  },
+  {
+    id: 'geo-ring',
+    name: 'Ring / Donut',
+    category: 'geometric',
+    tags: ['circle', 'hollow', 'orbit'],
+    buildSvg: (c1) => wrapSvg(`<circle cx="50" cy="50" r="34" fill="none" stroke="${c1}" stroke-width="12"/>`),
+  },
+  {
+    id: 'geo-half-circle',
+    name: 'Half-Circle',
+    category: 'geometric',
+    tags: ['semi', 'dome', 'bauhaus'],
+    buildSvg: (c1) => wrapSvg(`<path d="M12 68 A38 38 0 0 1 88 68 Z" fill="${c1}"/>`),
+  },
+  {
+    id: 'geo-quarter-arc',
+    name: 'Quarter-Arc',
+    category: 'geometric',
+    tags: ['bauhaus', 'wedge', 'corner'],
+    buildSvg: (c1) => wrapSvg(`<path d="M16 84 L16 16 A68 68 0 0 1 84 84 Z" fill="${c1}"/>`),
+  },
+  {
+    id: 'geo-triangle',
+    name: 'Triangle',
+    category: 'geometric',
+    tags: ['delta', 'pyramid', 'polygon'],
+    buildSvg: (c1) => wrapSvg(`<polygon points="50,12 88,82 12,82" fill="${c1}"/>`),
+  },
+  {
+    id: 'geo-inv-triangle',
+    name: 'Inverted Triangle',
+    category: 'geometric',
+    tags: ['down', 'arrow', 'bauhaus'],
+    buildSvg: (c1) => wrapSvg(`<polygon points="12,18 88,18 50,88" fill="${c1}"/>`),
+  },
+  {
+    id: 'geo-right-triangle',
+    name: 'Right Triangle',
+    category: 'geometric',
+    tags: ['corner', 'half', 'bauhaus'],
+    buildSvg: (c1) => wrapSvg(`<polygon points="16,16 16,84 84,84" fill="${c1}"/>`),
+  },
+  {
+    id: 'geo-rounded-square',
+    name: 'Rounded Square',
+    category: 'geometric',
+    tags: ['box', 'tile', 'squircle'],
+    buildSvg: (c1) => wrapSvg(`<rect x="14" y="14" width="72" height="72" rx="18" fill="${c1}"/>`),
+  },
+  {
+    id: 'geo-square-frame',
+    name: 'Square Frame',
+    category: 'geometric',
+    tags: ['outline', 'box', 'border'],
+    buildSvg: (c1) => wrapSvg(`<rect x="16" y="16" width="68" height="68" rx="8" fill="none" stroke="${c1}" stroke-width="10"/>`),
+  },
+  {
+    id: 'geo-diamond',
+    name: 'Diamond',
+    category: 'geometric',
+    tags: ['rhombus', 'gem', 'kite'],
+    buildSvg: (c1) => wrapSvg(`<polygon points="50,8 88,50 50,92 12,50" fill="${c1}"/>`),
+  },
+  {
+    id: 'geo-rhombus-split',
+    name: 'Split Diamond',
+    category: 'geometric',
+    tags: ['dual', 'two-tone', 'bauhaus'],
+    buildSvg: (c1, c2) => wrapSvg(`<polygon points="50,8 88,50 50,92" fill="${c1}"/><polygon points="50,8 12,50 50,92" fill="${c2}"/>`),
+  },
+  {
+    id: 'geo-hexagon',
+    name: 'Hexagon',
+    category: 'geometric',
+    tags: ['hex', 'honeycomb', 'polygon'],
+    buildSvg: (c1) => wrapSvg(`<polygon points="50,8 86,29 86,71 50,92 14,71 14,29" fill="${c1}"/>`),
+  },
+  {
+    id: 'geo-hex-outline',
+    name: 'Hexagon Outline',
+    category: 'geometric',
+    tags: ['hex', 'frame', 'tech'],
+    buildSvg: (c1) => wrapSvg(`<polygon points="50,10 85,30 85,70 50,90 15,70 15,30" fill="none" stroke="${c1}" stroke-width="8" stroke-linejoin="round"/>`),
+  },
+  {
+    id: 'geo-octagon',
+    name: 'Octagon',
+    category: 'geometric',
+    tags: ['stop', 'polygon', '8-side'],
+    buildSvg: (c1) => wrapSvg(`<polygon points="34,12 66,12 88,34 88,66 66,88 34,88 12,66 12,34" fill="${c1}"/>`),
+  },
+  {
+    id: 'geo-star-4',
+    name: 'Star (4-Point)',
+    category: 'geometric',
+    tags: ['spark', 'compass', 'star'],
+    buildSvg: (c1) => wrapSvg(`<path d="M50 6 L61 39 L94 50 L61 61 L50 94 L39 61 L6 50 L39 39 Z" fill="${c1}"/>`),
+  },
+  {
+    id: 'geo-star-5',
+    name: 'Star (5-Point)',
+    category: 'geometric',
+    tags: ['classic', 'badge', 'star'],
+    buildSvg: (c1) => wrapSvg(`<polygon points="50,8 61,36 91,37 67,56 76,86 50,69 24,86 33,56 9,37 39,36" fill="${c1}"/>`),
+  },
+  {
+    id: 'geo-star-6',
+    name: 'Star (6-Point)',
+    category: 'geometric',
+    tags: ['hexagram', 'burst', 'star'],
+    buildSvg: (c1) => wrapSvg(`<polygon points="50,6 62,31 89,28 73,50 89,72 62,69 50,94 38,69 11,72 27,50 11,28 38,31" fill="${c1}"/>`),
+  },
+  {
+    id: 'geo-star-8',
+    name: 'Star (8-Point)',
+    category: 'geometric',
+    tags: ['burst', 'seal', 'star'],
+    buildSvg: (c1) => wrapSvg(`<polygon points="50,6 59,30 81,19 70,41 94,50 70,59 81,81 59,70 50,94 41,70 19,81 30,59 6,50 30,41 19,19 41,30" fill="${c1}"/>`),
+  },
+  {
+    id: 'geo-cross',
+    name: 'Cross / Plus',
+    category: 'geometric',
+    tags: ['plus', 'swiss', 'node'],
+    buildSvg: (c1) => wrapSvg(`<rect x="38" y="12" width="24" height="76" rx="8" fill="${c1}"/><rect x="12" y="38" width="76" height="24" rx="8" fill="${c1}"/>`),
+  },
+  {
+    id: 'geo-checker',
+    name: 'Checker Block',
+    category: 'geometric',
+    tags: ['chess', '2x2', 'grid', 'bauhaus'],
+    buildSvg: (c1, c2) => wrapSvg(`<rect x="12" y="12" width="38" height="38" fill="${c1}"/><rect x="50" y="50" width="38" height="38" fill="${c1}"/><rect x="50" y="12" width="38" height="38" fill="${c2}" fill-opacity="0.35"/><rect x="12" y="50" width="38" height="38" fill="${c2}" fill-opacity="0.35"/>`),
+  },
+  {
+    id: 'geo-target',
+    name: 'Concentric Target',
+    category: 'geometric',
+    tags: ['bullseye', 'rings', 'radar'],
+    buildSvg: (c1, c2) => wrapSvg(`<circle cx="50" cy="50" r="40" fill="${c1}"/><circle cx="50" cy="50" r="27" fill="${c2}"/><circle cx="50" cy="50" r="14" fill="${c1}"/>`),
+  },
+  {
+    id: 'geo-arch',
+    name: 'Arch / Rainbow Arc',
+    category: 'geometric',
+    tags: ['rainbow', 'bridge', 'bauhaus'],
+    buildSvg: (c1, c2) => wrapSvg(`<path d="M12 82 L12 50 A38 38 0 0 1 88 50 L88 82" fill="none" stroke="${c1}" stroke-width="11" stroke-linecap="round"/><path d="M29 82 L29 52 A21 21 0 0 1 71 52 L71 82" fill="none" stroke="${c2}" stroke-width="9" stroke-linecap="round"/>`),
+  },
+  {
+    id: 'geo-pill',
+    name: 'Pill / Capsule',
+    category: 'geometric',
+    tags: ['stadium', 'bar', 'bauhaus'],
+    buildSvg: (c1) => wrapSvg(`<rect x="12" y="30" width="76" height="40" rx="20" fill="${c1}"/>`),
+  },
+  {
+    id: 'geo-chevron',
+    name: 'Chevron',
+    category: 'geometric',
+    tags: ['arrow', 'zigzag', 'v'],
+    buildSvg: (c1) => wrapSvg(`<polyline points="14,68 50,28 86,68" fill="none" stroke="${c1}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>`),
+  },
+  {
+    id: 'geo-double-chevron',
+    name: 'Double Chevron',
+    category: 'geometric',
+    tags: ['arrows', 'modern', 'stripe'],
+    buildSvg: (c1, c2) => wrapSvg(`<polyline points="16,52 50,20 84,52" fill="none" stroke="${c1}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><polyline points="16,80 50,48 84,80" fill="none" stroke="${c2}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`),
+  },
+  {
+    id: 'geo-bauhaus-split',
+    name: 'Bauhaus Split',
+    category: 'geometric',
+    tags: ['modern', 'art', 'half'],
+    buildSvg: (c1, c2) => wrapSvg(`<rect x="12" y="12" width="76" height="76" fill="${c2}" fill-opacity="0.22"/><path d="M12 12 L88 12 L12 88 Z" fill="${c1}"/><circle cx="68" cy="68" r="18" fill="${c2}"/>`),
+  },
+  {
+    id: 'geo-semi-stack',
+    name: 'Semicircle Stack',
+    category: 'geometric',
+    tags: ['bauhaus', 'steps', 'totem'],
+    buildSvg: (c1, c2) => wrapSvg(`<path d="M18 46 A32 32 0 0 1 82 46 Z" fill="${c1}"/><path d="M18 82 A32 32 0 0 1 82 82 Z" fill="${c2}"/>`),
+  },
+  {
+    id: 'geo-dot-block',
+    name: 'Dot Matrix Block',
+    category: 'geometric',
+    tags: ['3x3', 'grid', 'minimal'],
+    buildSvg: (c1) => wrapSvg(`<g fill="${c1}"><circle cx="24" cy="24" r="8"/><circle cx="50" cy="24" r="8"/><circle cx="76" cy="24" r="8"/><circle cx="24" cy="50" r="8"/><circle cx="50" cy="50" r="8"/><circle cx="76" cy="50" r="8"/><circle cx="24" cy="76" r="8"/><circle cx="50" cy="76" r="8"/><circle cx="76" cy="76" r="8"/></g>`),
+  },
+
+  // ========================
+  // 2. BOTANICAL, NATURE & ORGANIC (20)
+  // ========================
+  {
+    id: 'bot-leaf',
+    name: 'Leaf',
+    category: 'botanical',
+    tags: ['nature', 'plant', 'foliage'],
+    buildSvg: (c1, c2) => wrapSvg(`<path d="M50 8 C84 26 86 68 50 92 C14 68 16 26 50 8 Z" fill="${c1}"/><path d="M50 20 L50 86 M50 42 L64 32 M50 58 L36 48 M50 72 L62 62" stroke="${c2}" stroke-width="3.5" stroke-linecap="round"/>`),
+  },
+  {
+    id: 'bot-monstera',
+    name: 'Monstera Leaf',
+    category: 'botanical',
+    tags: ['tropical', 'palm', 'jungle'],
+    buildSvg: (c1, c2) => wrapSvg(`<path d="M50 10 C80 14 90 42 82 68 C74 84 62 88 50 90 C38 88 26 84 18 68 C10 42 20 14 50 10 Z" fill="${c1}"/><path d="M22 40 L40 44 M20 58 L39 58 M78 40 L60 44 M80 58 L61 58 M50 22 L50 90" stroke="${c2}" stroke-width="4" stroke-linecap="round"/>`),
+  },
+  {
+    id: 'bot-fern',
+    name: 'Fern Sprig',
+    category: 'botanical',
+    tags: ['branch', 'botanical', 'herb'],
+    buildSvg: (c1) => wrapSvg(`<g fill="${c1}" stroke="${c1}" stroke-width="3.5" stroke-linecap="round"><line x1="50" y1="90" x2="50" y2="12"/><ellipse cx="36" cy="28" rx="11" ry="5" transform="rotate(-35 36 28)"/><ellipse cx="64" cy="28" rx="11" ry="5" transform="rotate(35 64 28)"/><ellipse cx="33" cy="46" rx="13" ry="5.5" transform="rotate(-32 33 46)"/><ellipse cx="67" cy="46" rx="13" ry="5.5" transform="rotate(32 67 46)"/><ellipse cx="32" cy="65" rx="14" ry="5.5" transform="rotate(-28 32 65)"/><ellipse cx="68" cy="65" rx="14" ry="5.5" transform="rotate(28 68 65)"/></g>`),
+  },
+  {
+    id: 'bot-flower-4',
+    name: '4-Petal Flower',
+    category: 'botanical',
+    tags: ['bloom', 'clover', 'floral'],
+    buildSvg: (c1, c2) => wrapSvg(`<g fill="${c1}"><circle cx="50" cy="27" r="17"/><circle cx="73" cy="50" r="17"/><circle cx="50" cy="73" r="17"/><circle cx="27" cy="50" r="17"/></g><circle cx="50" cy="50" r="11" fill="${c2}"/>`),
+  },
+  {
+    id: 'bot-flower-6',
+    name: '6-Petal Blossom',
+    category: 'botanical',
+    tags: ['sakura', 'floral', 'spring'],
+    buildSvg: (c1, c2) => wrapSvg(`<g fill="${c1}"><ellipse cx="50" cy="22" rx="11" ry="18"/><ellipse cx="50" cy="78" rx="11" ry="18"/><ellipse cx="50" cy="22" rx="11" ry="18" transform="rotate(60 50 50)"/><ellipse cx="50" cy="78" rx="11" ry="18" transform="rotate(60 50 50)"/><ellipse cx="50" cy="22" rx="11" ry="18" transform="rotate(120 50 50)"/><ellipse cx="50" cy="78" rx="11" ry="18" transform="rotate(120 50 50)"/></g><circle cx="50" cy="50" r="12" fill="${c2}"/>`),
+  },
+  {
+    id: 'bot-daisy',
+    name: 'Daisy',
+    category: 'botanical',
+    tags: ['sunflower', 'petal', 'floral'],
+    buildSvg: (c1, c2) => wrapSvg(`<g fill="${c1}">${[0,45,90,135,180,225,270,315].map(a => `<ellipse cx="50" cy="22" rx="8" ry="18" transform="rotate(${a} 50 50)"/>`).join('')}</g><circle cx="50" cy="50" r="15" fill="${c2}"/>`),
+  },
+  {
+    id: 'bot-sunburst',
+    name: 'Sunburst / Ray',
+    category: 'botanical',
+    tags: ['sun', 'summer', 'rays'],
+    buildSvg: (c1, c2) => wrapSvg(`<g stroke="${c1}" stroke-width="5.5" stroke-linecap="round">${[0,30,60,90,120,150,180,210,240,270,300,330].map(a => `<line x1="50" y1="8" x2="50" y2="23" transform="rotate(${a} 50 50)"/>`).join('')}</g><circle cx="50" cy="50" r="19" fill="${c2}"/>`),
+  },
+  {
+    id: 'bot-crescent',
+    name: 'Crescent Moon',
+    category: 'botanical',
+    tags: ['moon', 'night', 'celestial'],
+    buildSvg: (c1) => wrapSvg(`<path d="M62 12 A39 39 0 1 0 84 73 A31 31 0 1 1 62 12 Z" fill="${c1}"/>`),
+  },
+  {
+    id: 'bot-cloud',
+    name: 'Cloud',
+    category: 'botanical',
+    tags: ['sky', 'weather', 'fluffy'],
+    buildSvg: (c1) => wrapSvg(`<path d="M26 72 H76 A16 16 0 0 0 76 40 A22 22 0 0 0 34 34 A19 19 0 0 0 26 72 Z" fill="${c1}"/>`),
+  },
+  {
+    id: 'bot-droplet',
+    name: 'Droplet / Teardrop',
+    category: 'botanical',
+    tags: ['water', 'rain', 'drop'],
+    buildSvg: (c1, c2) => wrapSvg(`<path d="M50 10 C72 40 82 54 82 66 A32 32 0 0 1 18 66 C18 54 28 40 50 10 Z" fill="${c1}"/><path d="M36 62 A15 15 0 0 0 46 77" fill="none" stroke="${c2}" stroke-width="5" stroke-linecap="round"/>`),
+  },
+  {
+    id: 'bot-berry',
+    name: 'Berry Cluster',
+    category: 'botanical',
+    tags: ['fruit', 'holly', 'winter'],
+    buildSvg: (c1, c2) => wrapSvg(`<path d="M50 14 Q42 26 36 44 M50 14 Q58 26 64 44" fill="none" stroke="${c2}" stroke-width="4" stroke-linecap="round"/><circle cx="36" cy="56" r="16" fill="${c1}"/><circle cx="64" cy="56" r="16" fill="${c1}"/><circle cx="50" cy="72" r="16" fill="${c1}"/>`),
+  },
+  {
+    id: 'bot-wave-crest',
+    name: 'Wave Crest',
+    category: 'botanical',
+    tags: ['ocean', 'sea', 'water'],
+    buildSvg: (c1, c2) => wrapSvg(`<path d="M8 62 Q28 18 54 44 T92 44 L92 78 L8 78 Z" fill="${c1}"/><path d="M12 66 Q32 42 54 60 T88 58" fill="none" stroke="${c2}" stroke-width="5" stroke-linecap="round"/>`),
+  },
+  {
+    id: 'bot-lotus',
+    name: 'Lotus Bloom',
+    category: 'botanical',
+    tags: ['zen', 'yoga', 'flower'],
+    buildSvg: (c1, c2) => wrapSvg(`<path d="M50 16 C64 36 64 60 50 76 C36 60 36 36 50 16 Z" fill="${c1}"/><path d="M50 76 C28 70 18 54 18 36 C34 40 44 56 50 76 Z" fill="${c2}"/><path d="M50 76 C72 70 82 54 82 36 C66 40 56 56 50 76 Z" fill="${c2}"/>`),
+  },
+  {
+    id: 'bot-twin-leaves',
+    name: 'Twin Leaves',
+    category: 'botanical',
+    tags: ['eco', 'sprout', 'plant'],
+    buildSvg: (c1, c2) => wrapSvg(`<path d="M50 86 L50 52" stroke="${c2}" stroke-width="6" stroke-linecap="round"/><path d="M50 54 C20 52 14 28 18 16 C38 16 50 32 50 54 Z" fill="${c1}"/><path d="M50 62 C80 60 86 36 82 24 C62 24 50 40 50 62 Z" fill="${c2}"/>`),
+  },
+  {
+    id: 'bot-acorn',
+    name: 'Acorn',
+    category: 'botanical',
+    tags: ['autumn', 'fall', 'nut'],
+    buildSvg: (c1, c2) => wrapSvg(`<path d="M24 44 C24 72 40 84 50 90 C60 84 76 72 76 44 Z" fill="${c1}"/><path d="M18 44 A32 24 0 0 1 82 44 Z" fill="${c2}"/><path d="M50 20 L54 10" stroke="${c2}" stroke-width="6" stroke-linecap="round"/>`),
+  },
+  {
+    id: 'bot-pine',
+    name: 'Pine Tree',
+    category: 'botanical',
+    tags: ['forest', 'christmas', 'winter'],
+    buildSvg: (c1, c2) => wrapSvg(`<rect x="44" y="74" width="12" height="16" rx="2" fill="${c2}"/><polygon points="50,8 78,42 22,42" fill="${c1}"/><polygon points="50,26 84,64 16,64" fill="${c1}"/><polygon points="50,46 88,78 12,78" fill="${c1}"/>`),
+  },
+  {
+    id: 'bot-sun-disc',
+    name: 'Sun Disc',
+    category: 'botanical',
+    tags: ['horizon', 'boho', 'sun'],
+    buildSvg: (c1, c2) => wrapSvg(`<circle cx="50" cy="50" r="24" fill="${c1}"/><circle cx="50" cy="50" r="35" fill="none" stroke="${c2}" stroke-width="4" stroke-dasharray="6 8"/>`),
+  },
+  {
+    id: 'bot-petal',
+    name: 'Petal Drop',
+    category: 'botanical',
+    tags: ['teardrop', 'organic', 'simple'],
+    buildSvg: (c1) => wrapSvg(`<path d="M50 10 C76 34 80 76 50 90 C20 76 24 34 50 10 Z" fill="${c1}"/>`),
+  },
+  {
+    id: 'bot-mushroom',
+    name: 'Mushroom',
+    category: 'botanical',
+    tags: ['fungi', 'forest', 'cute'],
+    buildSvg: (c1, c2) => wrapSvg(`<rect x="38" y="48" width="24" height="38" rx="9" fill="${c2}"/><path d="M12 52 A38 36 0 0 1 88 52 Z" fill="${c1}"/><circle cx="34" cy="36" r="5" fill="${c2}"/><circle cx="62" cy="32" r="6" fill="${c2}"/>`),
+  },
+  {
+    id: 'bot-butterfly',
+    name: 'Butterfly',
+    category: 'botanical',
+    tags: ['insect', 'spring', 'wings'],
+    buildSvg: (c1, c2) => wrapSvg(`<ellipse cx="30" cy="36" rx="20" ry="18" transform="rotate(-20 30 36)" fill="${c1}"/><ellipse cx="70" cy="36" rx="20" ry="18" transform="rotate(20 70 36)" fill="${c1}"/><ellipse cx="32" cy="66" rx="15" ry="13" fill="${c2}"/><ellipse cx="68" cy="66" rx="15" ry="13" fill="${c2}"/><rect x="46" y="24" width="8" height="52" rx="4" fill="#061229"/>`),
+  },
+
+  // ========================
+  // 3. DECORATIVE, BOHO & FESTIVE (20)
+  // ========================
+  {
+    id: 'dec-sparkle',
+    name: 'Sparkle / Twinkle',
+    category: 'decorative',
+    tags: ['magic', 'glitter', 'shine'],
+    buildSvg: (c1) => wrapSvg(`<path d="M50 4 C54 34 66 46 96 50 C66 54 54 66 50 96 C46 66 34 54 4 50 C34 46 46 34 50 4 Z" fill="${c1}"/>`),
+  },
+  {
+    id: 'dec-twin-sparkles',
+    name: 'Twin Sparkles',
+    category: 'decorative',
+    tags: ['stars', 'shine', 'magic'],
+    buildSvg: (c1, c2) => wrapSvg(`<path d="M40 12 C43 32 52 41 72 44 C52 47 43 56 40 76 C37 56 28 47 8 44 C28 41 37 32 40 12 Z" fill="${c1}"/><path d="M76 54 C78 65 82 69 92 71 C82 73 78 77 76 88 C74 77 70 73 60 71 C70 69 74 65 76 54 Z" fill="${c2}"/>`),
+  },
+  {
+    id: 'dec-heart',
+    name: 'Heart',
+    category: 'decorative',
+    tags: ['love', 'valentine', 'cute'],
+    buildSvg: (c1) => wrapSvg(`<path d="M50 86 C50 86 12 61 12 34 A20 20 0 0 1 50 24 A20 20 0 0 1 88 34 C88 61 50 86 50 86 Z" fill="${c1}"/>`),
+  },
+  {
+    id: 'dec-double-heart',
+    name: 'Outline Heart',
+    category: 'decorative',
+    tags: ['love', 'stroke', 'line'],
+    buildSvg: (c1) => wrapSvg(`<path d="M50 84 C50 84 14 60 14 34 A19 19 0 0 1 50 25 A19 19 0 0 1 86 34 C86 60 50 84 50 84 Z" fill="none" stroke="${c1}" stroke-width="8" stroke-linejoin="round"/>`),
+  },
+  {
+    id: 'dec-bow',
+    name: 'Ribbon / Bow',
+    category: 'decorative',
+    tags: ['gift', 'festive', 'coquette'],
+    buildSvg: (c1, c2) => wrapSvg(`<path d="M50 48 L22 26 C12 20 8 42 20 50 L50 48 Z M50 48 L78 26 C88 20 92 42 80 50 L50 48 Z" fill="${c1}"/><path d="M48 48 L28 84 L40 78 L50 56 L60 78 L72 84 L52 48 Z" fill="${c2}"/><circle cx="50" cy="48" r="9" fill="${c2}"/>`),
+  },
+  {
+    id: 'dec-swirl',
+    name: 'Swirl / Curl',
+    category: 'decorative',
+    tags: ['spiral', 'scroll', 'boho'],
+    buildSvg: (c1) => wrapSvg(`<path d="M50 50 C50 42 60 40 62 48 C65 60 48 68 38 58 C24 44 32 22 54 20 C76 18 88 42 82 64 C76 82 54 88 34 84" fill="none" stroke="${c1}" stroke-width="7" stroke-linecap="round"/>`),
+  },
+  {
+    id: 'dec-scallop-fan',
+    name: 'Scallop Fan',
+    category: 'decorative',
+    tags: ['art-deco', 'shell', 'fan'],
+    buildSvg: (c1, c2) => wrapSvg(`<path d="M12 76 A38 38 0 0 1 88 76 Z" fill="none" stroke="${c1}" stroke-width="7"/><path d="M26 76 A24 24 0 0 1 74 76 Z" fill="none" stroke="${c2}" stroke-width="6"/><path d="M40 76 A10 10 0 0 1 60 76 Z" fill="${c1}"/>`),
+  },
+  {
+    id: 'dec-lattice',
+    name: 'Lattice / Trellis',
+    category: 'decorative',
+    tags: ['moroccan', 'quatrefoil', 'tile'],
+    buildSvg: (c1) => wrapSvg(`<path d="M50 10 C66 26 74 34 90 50 C74 66 66 74 50 90 C34 74 26 66 10 50 C26 34 34 26 50 10 Z" fill="none" stroke="${c1}" stroke-width="8" stroke-linejoin="round"/><circle cx="50" cy="50" r="10" fill="${c1}"/>`),
+  },
+  {
+    id: 'dec-lantern',
+    name: 'Lantern / Pendant',
+    category: 'decorative',
+    tags: ['festive', 'lamp', 'eid', 'diwali'],
+    buildSvg: (c1, c2) => wrapSvg(`<line x1="50" y1="6" x2="50" y2="20" stroke="${c2}" stroke-width="5"/><rect x="36" y="18" width="28" height="8" rx="3" fill="${c2}"/><path d="M30 30 C18 46 18 66 36 78 H64 C82 66 82 46 70 30 Z" fill="${c1}"/><rect x="36" y="78" width="28" height="8" rx="3" fill="${c2}"/><circle cx="50" cy="54" r="9" fill="#fff" fill-opacity="0.85"/>`),
+  },
+  {
+    id: 'dec-crown',
+    name: 'Crown / Crest',
+    category: 'decorative',
+    tags: ['royal', 'king', 'badge'],
+    buildSvg: (c1, c2) => wrapSvg(`<polygon points="14,72 18,30 38,48 50,22 62,48 82,30 86,72" fill="${c1}" stroke="${c1}" stroke-width="4" stroke-linejoin="round"/><rect x="14" y="74" width="72" height="10" rx="4" fill="${c2}"/>`),
+  },
+  {
+    id: 'dec-compass',
+    name: 'Compass Star',
+    category: 'decorative',
+    tags: ['north', 'arrow', 'celestial'],
+    buildSvg: (c1, c2) => wrapSvg(`<polygon points="50,6 58,42 94,50 58,58 50,94 42,58 6,50 42,42" fill="${c1}"/><polygon points="50,28 56,44 72,50 56,56 50,72 44,56 28,50 44,44" fill="${c2}"/>`),
+  },
+  {
+    id: 'dec-dot-cluster',
+    name: 'Dot Cluster',
+    category: 'decorative',
+    tags: ['confetti', 'bubbles', 'organic'],
+    buildSvg: (c1, c2) => wrapSvg(`<circle cx="34" cy="34" r="14" fill="${c1}"/><circle cx="68" cy="40" r="10" fill="${c2}"/><circle cx="46" cy="68" r="16" fill="${c2}"/><circle cx="74" cy="70" r="7" fill="${c1}"/>`),
+  },
+  {
+    id: 'dec-diamond-burst',
+    name: 'Diamond Burst',
+    category: 'decorative',
+    tags: ['spark', 'gem', 'retro'],
+    buildSvg: (c1, c2) => wrapSvg(`<polygon points="50,8 62,50 50,92 38,50" fill="${c1}"/><polygon points="8,50 50,38 92,50 50,62" fill="${c2}"/>`),
+  },
+  {
+    id: 'dec-eye',
+    name: 'Boho Eye',
+    category: 'decorative',
+    tags: ['mystic', 'boho', 'talisman'],
+    buildSvg: (c1, c2) => wrapSvg(`<path d="M8 50 Q50 14 92 50 Q50 86 8 50 Z" fill="none" stroke="${c1}" stroke-width="7"/><circle cx="50" cy="50" r="16" fill="${c2}"/><circle cx="50" cy="50" r="7" fill="#061229"/>`),
+  },
+  {
+    id: 'dec-horseshoe',
+    name: 'Horseshoe',
+    category: 'decorative',
+    tags: ['luck', 'arch', 'boho'],
+    buildSvg: (c1) => wrapSvg(`<path d="M26 22 V52 A24 24 0 0 0 74 52 V22" fill="none" stroke="${c1}" stroke-width="14" stroke-linecap="round"/>`),
+  },
+  {
+    id: 'dec-keyhole',
+    name: 'Keyhole Arch',
+    category: 'decorative',
+    tags: ['minimal', 'boho', 'shape'],
+    buildSvg: (c1) => wrapSvg(`<circle cx="50" cy="34" r="20" fill="${c1}"/><polygon points="36,44 64,44 74,88 26,88" fill="${c1}"/>`),
+  },
+  {
+    id: 'dec-pennant',
+    name: 'Banner Flag',
+    category: 'decorative',
+    tags: ['party', 'festive', 'ribbon'],
+    buildSvg: (c1, c2) => wrapSvg(`<polygon points="18,16 82,16 82,86 50,68 18,86" fill="${c1}"/><circle cx="50" cy="40" r="10" fill="${c2}"/>`),
+  },
+  {
+    id: 'dec-knot',
+    name: 'Celtic Knot Loop',
+    category: 'decorative',
+    tags: ['infinity', 'loop', 'frame'],
+    buildSvg: (c1, c2) => wrapSvg(`<rect x="22" y="22" width="56" height="56" rx="14" fill="none" stroke="${c1}" stroke-width="8"/><rect x="22" y="22" width="56" height="56" rx="14" transform="rotate(45 50 50)" fill="none" stroke="${c2}" stroke-width="8"/>`),
+  },
+  {
+    id: 'dec-confetti-star',
+    name: 'Burst Star',
+    category: 'decorative',
+    tags: ['firework', 'celebration', 'festive'],
+    buildSvg: (c1, c2) => wrapSvg(`<g stroke="${c1}" stroke-width="6" stroke-linecap="round">${[0,45,90,135,180,225,270,315].map(a => `<line x1="50" y1="12" x2="50" y2="30" transform="rotate(${a} 50 50)"/>`).join('')}</g><circle cx="50" cy="50" r="9" fill="${c2}"/>`),
+  },
+  {
+    id: 'dec-crescent-star',
+    name: 'Moon & Star',
+    category: 'decorative',
+    tags: ['night', 'ramadan', 'celestial'],
+    buildSvg: (c1, c2) => wrapSvg(`<path d="M56 14 A36 36 0 1 0 78 72 A28 28 0 1 1 56 14 Z" fill="${c1}"/><polygon points="74,24 77,33 86,33 79,38 82,47 74,42 66,47 69,38 62,33 71,33" fill="${c2}"/>`),
+  },
+
+  // ========================
+  // 4. SEAMLESS BACKGROUND / FILLER ELEMENTS (12)
+  // ========================
+  {
+    id: 'bg-wavy-lines',
+    name: 'Wavy Line Tile',
+    category: 'background',
+    tags: ['wave', 'seamless', 'filler', 'stripe'],
+    isSeamlessBg: true,
+    buildSvg: (c1, c2) => wrapSvg(`<path d="M0 25 Q25 5 50 25 T100 25" fill="none" stroke="${c1}" stroke-width="5"/><path d="M0 75 Q25 55 50 75 T100 75" fill="none" stroke="${c2}" stroke-width="5"/>`),
+  },
+  {
+    id: 'bg-polka-grid',
+    name: 'Polka Dot Grid',
+    category: 'background',
+    tags: ['dots', 'seamless', 'filler'],
+    isSeamlessBg: true,
+    buildSvg: (c1, c2) => wrapSvg(`<circle cx="25" cy="25" r="8" fill="${c1}"/><circle cx="75" cy="75" r="8" fill="${c2}"/><circle cx="75" cy="25" r="4" fill="${c2}" fill-opacity="0.5"/><circle cx="25" cy="75" r="4" fill="${c1}" fill-opacity="0.5"/>`),
+  },
+  {
+    id: 'bg-diag-hatch',
+    name: 'Diagonal Hatch',
+    category: 'background',
+    tags: ['stripes', 'lines', 'seamless'],
+    isSeamlessBg: true,
+    buildSvg: (c1, c2) => wrapSvg(`<line x1="0" y1="100" x2="100" y2="0" stroke="${c1}" stroke-width="5"/><line x1="-50" y1="50" x2="50" y2="-50" stroke="${c2}" stroke-width="5"/><line x1="50" y1="150" x2="150" y2="50" stroke="${c2}" stroke-width="5"/>`),
+  },
+  {
+    id: 'bg-crosshatch',
+    name: 'Crosshatch',
+    category: 'background',
+    tags: ['grid', 'texture', 'mesh'],
+    isSeamlessBg: true,
+    buildSvg: (c1, c2) => wrapSvg(`<path d="M0 0 L100 100 M100 0 L0 100" stroke="${c1}" stroke-width="3.5"/><path d="M50 0 L100 50 M0 50 L50 100 M50 0 L0 50 M100 50 L50 100" stroke="${c2}" stroke-width="2.5" stroke-opacity="0.7"/>`),
+  },
+  {
+    id: 'bg-confetti',
+    name: 'Tiny Confetti / Specks',
+    category: 'background',
+    tags: ['terrazzo', 'dots', 'specks'],
+    isSeamlessBg: true,
+    buildSvg: (c1, c2) => wrapSvg(`<circle cx="18" cy="22" r="4" fill="${c1}"/><rect x="62" y="16" width="12" height="5" rx="2" transform="rotate(28 68 18)" fill="${c2}"/><circle cx="48" cy="54" r="3.5" fill="${c2}"/><rect x="18" y="72" width="10" height="5" rx="2" transform="rotate(-35 23 74)" fill="${c1}"/><circle cx="82" cy="78" r="4.5" fill="${c1}"/><rect x="42" y="84" width="8" height="4" rx="2" transform="rotate(14 46 86)" fill="${c2}"/>`),
+  },
+  {
+    id: 'bg-scallop',
+    name: 'Scallop Border Tile',
+    category: 'background',
+    tags: ['fish-scale', 'wave', 'art-deco'],
+    isSeamlessBg: true,
+    buildSvg: (c1, c2) => wrapSvg(`<path d="M0 50 A25 25 0 0 1 50 50 A25 25 0 0 1 100 50" fill="none" stroke="${c1}" stroke-width="4"/><path d="M-25 100 A25 25 0 0 1 25 100 A25 25 0 0 1 75 100 A25 25 0 0 1 125 100" fill="none" stroke="${c2}" stroke-width="4"/>`),
+  },
+  {
+    id: 'bg-micro-grid',
+    name: 'Tech Micro Grid',
+    category: 'background',
+    tags: ['blueprint', 'lines', 'nodes'],
+    isSeamlessBg: true,
+    buildSvg: (c1, c2) => wrapSvg(`<path d="M100 0 L0 0 0 100 M50 0 L50 100 M0 50 L100 50" fill="none" stroke="${c1}" stroke-width="2.5"/><circle cx="0" cy="0" r="4" fill="${c2}"/><circle cx="50" cy="50" r="3" fill="${c2}"/>`),
+  },
+  {
+    id: 'bg-herringbone',
+    name: 'Herringbone Tile',
+    category: 'background',
+    tags: ['zigzag', 'chevron', 'fabric'],
+    isSeamlessBg: true,
+    buildSvg: (c1, c2) => wrapSvg(`<polyline points="0,35 50,10 100,35" fill="none" stroke="${c1}" stroke-width="5"/><polyline points="0,68 50,43 100,68" fill="none" stroke="${c2}" stroke-width="5"/><polyline points="0,101 50,76 100,101" fill="none" stroke="${c1}" stroke-width="5"/>`),
+  },
+  {
+    id: 'bg-diamond-mesh',
+    name: 'Diamond Mesh',
+    category: 'background',
+    tags: ['argyle', 'lattice', 'rhombus'],
+    isSeamlessBg: true,
+    buildSvg: (c1, c2) => wrapSvg(`<polygon points="50,0 100,50 50,100 0,50" fill="none" stroke="${c1}" stroke-width="3.5"/><circle cx="50" cy="50" r="5" fill="${c2}"/>`),
+  },
+  {
+    id: 'bg-starfield',
+    name: 'Starfield Dust',
+    category: 'background',
+    tags: ['night', 'sparkle', 'sky'],
+    isSeamlessBg: true,
+    buildSvg: (c1, c2) => wrapSvg(`<path d="M24 14 L27 23 L36 26 L27 29 L24 38 L21 29 L12 26 L21 23 Z" fill="${c1}"/><path d="M74 62 L76 69 L83 71 L76 73 L74 80 L72 73 L65 71 L72 69 Z" fill="${c2}"/><circle cx="78" cy="22" r="3" fill="${c1}"/><circle cx="22" cy="78" r="2.5" fill="${c2}"/>`),
+  },
+  {
+    id: 'bg-dashed-stripes',
+    name: 'Dashed Stripes',
+    category: 'background',
+    tags: ['stitch', 'minimal', 'lines'],
+    isSeamlessBg: true,
+    buildSvg: (c1, c2) => wrapSvg(`<line x1="0" y1="25" x2="100" y2="25" stroke="${c1}" stroke-width="4" stroke-dasharray="14 10"/><line x1="0" y1="75" x2="100" y2="75" stroke="${c2}" stroke-width="4" stroke-dasharray="14 10" stroke-dashoffset="12"/>`),
+  },
+  {
+    id: 'bg-ring-lattice',
+    name: 'Ring Lattice',
+    category: 'background',
+    tags: ['circles', 'bubbles', 'geometric'],
+    isSeamlessBg: true,
+    buildSvg: (c1, c2) => wrapSvg(`<circle cx="50" cy="50" r="34" fill="none" stroke="${c1}" stroke-width="3.5"/><circle cx="0" cy="0" r="24" fill="none" stroke="${c2}" stroke-width="3"/><circle cx="100" cy="0" r="24" fill="none" stroke="${c2}" stroke-width="3"/><circle cx="0" cy="100" r="24" fill="none" stroke="${c2}" stroke-width="3"/><circle cx="100" cy="100" r="24" fill="none" stroke="${c2}" stroke-width="3"/>`),
+  },
+];
+
+export function libraryElementToMotif(
+  el: LibraryElement,
+  primaryColor: string,
+  secondaryColor: string
+): MotifAsset {
+  const svg = el.buildSvg(primaryColor, secondaryColor);
+  return {
+    id: `lib-${el.id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    name: el.name,
+    kind: 'svg',
+    svgContent: svg,
+    dataUrl: svgToDataUrl(svg),
+    width: 100,
+    height: 100,
+    scale: 1,
+    active: true,
+    sourceFile: `CM Labs Library • ${el.category}`,
+  };
+}

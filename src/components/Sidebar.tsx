@@ -1,5 +1,5 @@
 import React from 'react';
-import { Shapes, LayoutGrid, Maximize, Palette, Download } from 'lucide-react';
+import { Shapes, Sparkles, LayoutGrid, Maximize, Palette, Download } from 'lucide-react';
 import type { SidebarTab } from '../types/pattern';
 
 interface SidebarProps {
@@ -10,6 +10,7 @@ interface SidebarProps {
 
 const TABS: Array<{ id: SidebarTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
   { id: 'motif', label: 'Motif', icon: Shapes },
+  { id: 'library', label: 'Library', icon: Sparkles },
   { id: 'arrange', label: 'Arrange', icon: LayoutGrid },
   { id: 'canvas', label: 'Canvas', icon: Maximize },
   { id: 'color', label: 'Color', icon: Palette },

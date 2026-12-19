@@ -1,6 +1,6 @@
 export type StudioMode = 'automatic' | 'manual';
 
-export type SidebarTab = 'motif' | 'arrange' | 'canvas' | 'color' | 'export';
+export type SidebarTab = 'motif' | 'library' | 'arrange' | 'canvas' | 'color' | 'export';
 
 export type LayoutStyle =
   // Basic
