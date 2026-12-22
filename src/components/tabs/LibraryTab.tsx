@@ -31,6 +31,7 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
   const [category, setCategory] = useState<'all' | LibraryCategory>('all');
   const [color1, setColor1] = useState('#00c6ff');
   const [color2, setColor2] = useState('#0070ff');
+  const [visibleCount, setVisibleCount] = useState(60);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -45,6 +46,8 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
     });
   }, [query, category]);
 
+  const visibleItems = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
+
   return (
     <div className="space-y-3.5">
       {/* Search & Category Filter */}
@@ -54,7 +57,10 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
           <input
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setVisibleCount(60);
+            }}
             placeholder="Search shapes, leaves, stars, bg..."
             className="w-full rounded-lg border border-sky-400/25 bg-[#050e22] pl-8 pr-8 py-2 text-xs text-white placeholder:text-slate-500 outline-none focus:border-[#00c6ff] transition"
           />
@@ -74,7 +80,10 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
             <button
               key={cat.id}
               type="button"
-              onClick={() => setCategory(cat.id)}
+              onClick={() => {
+                setCategory(cat.id);
+                setVisibleCount(60);
+              }}
               className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition cursor-pointer ${
                 category === cat.id
                   ? 'bg-gradient-to-r from-[#0070ff] to-[#00b8ff] border-transparent text-white shadow-[0_2px_10px_rgba(0,132,255,0.4)]'
@@ -139,54 +148,66 @@ export const LibraryTab: React.FC<LibraryTabProps> = ({
             No elements match "{query}". Try another keyword.
           </p>
         ) : (
-          <div className="grid grid-cols-3 gap-2 max-h-[420px] overflow-y-auto pr-1">
-            {filtered.map((el) => {
-              const previewUrl = svgToDataUrl(el.buildSvg(color1, color2));
-              return (
-                <div
-                  key={el.id}
-                  className="group relative rounded-lg border border-sky-400/16 bg-[#050e22] hover:border-[#00c6ff]/65 p-1.5 flex flex-col items-center gap-1 transition"
-                >
-                  <button
-                    type="button"
-                    onClick={() => onAddElement(el, color1, color2)}
-                    className="checkerboard-sm w-full aspect-square rounded-md flex items-center justify-center p-1.5 cursor-pointer hover:scale-[1.03] transition"
-                    title={`Add "${el.name}" as motif`}
+          <div className="space-y-2.5">
+            <div className="grid grid-cols-3 gap-2 max-h-[420px] overflow-y-auto pr-1">
+              {visibleItems.map((el) => {
+                const previewUrl = svgToDataUrl(el.buildSvg(color1, color2));
+                return (
+                  <div
+                    key={el.id}
+                    className="group relative rounded-lg border border-sky-400/16 bg-[#050e22] hover:border-[#00c6ff]/65 p-1.5 flex flex-col items-center gap-1 transition"
                   >
-                    <img
-                      src={previewUrl}
-                      alt={el.name}
-                      className="max-h-full max-w-full object-contain pointer-events-none"
-                    />
-                  </button>
-                  <span className="w-full truncate text-center text-[9.5px] font-medium text-slate-300 group-hover:text-white">
-                    {el.name}
-                  </span>
-
-                  {/* Hover quick actions */}
-                  <div className="absolute top-1 right-1 flex gap-0.5 opacity-0 group-hover:opacity-100 transition">
                     <button
                       type="button"
                       onClick={() => onAddElement(el, color1, color2)}
-                      className="h-5 w-5 rounded bg-[#0070ff] hover:bg-[#00a2ff] text-white flex items-center justify-center shadow cursor-pointer"
-                      title="Add as motif"
+                      className="checkerboard-sm w-full aspect-square rounded-md flex items-center justify-center p-1.5 cursor-pointer hover:scale-[1.03] transition"
+                      title={`Add "${el.name}" as motif`}
                     >
-                      <Plus className="h-3 w-3" />
+                      <img
+                        src={previewUrl}
+                        alt={el.name}
+                        className="max-h-full max-w-full object-contain pointer-events-none"
+                      />
                     </button>
-                    {el.isSeamlessBg && (
+                    <span className="w-full truncate text-center text-[9.5px] font-medium text-slate-300 group-hover:text-white">
+                      {el.name}
+                    </span>
+
+                    {/* Hover quick actions */}
+                    <div className="absolute top-1 right-1 flex gap-0.5 opacity-0 group-hover:opacity-100 transition">
                       <button
                         type="button"
-                        onClick={() => onUseAsBackground(el, color1, color2)}
-                        className="h-5 w-5 rounded bg-cyan-600 hover:bg-cyan-500 text-white flex items-center justify-center shadow cursor-pointer"
-                        title="Use as Background Motif Layer"
+                        onClick={() => onAddElement(el, color1, color2)}
+                        className="h-5 w-5 rounded bg-[#0070ff] hover:bg-[#00a2ff] text-white flex items-center justify-center shadow cursor-pointer"
+                        title="Add as motif"
                       >
-                        <Layers className="h-3 w-3" />
+                        <Plus className="h-3 w-3" />
                       </button>
-                    )}
+                      {el.isSeamlessBg && (
+                        <button
+                          type="button"
+                          onClick={() => onUseAsBackground(el, color1, color2)}
+                          className="h-5 w-5 rounded bg-cyan-600 hover:bg-cyan-500 text-white flex items-center justify-center shadow cursor-pointer"
+                          title="Use as Background Motif Layer"
+                        >
+                          <Layers className="h-3 w-3" />
+                        </button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
+
+            {filtered.length > visibleCount && (
+              <button
+                type="button"
+                onClick={() => setVisibleCount((c) => Math.min(filtered.length, c + 60))}
+                className="w-full rounded-lg border border-sky-400/25 bg-sky-500/10 hover:bg-sky-500/20 py-2 text-xs font-semibold text-sky-200 transition cursor-pointer"
+              >
+                Load More ({filtered.length - visibleCount} remaining)
+              </button>
+            )}
           </div>
         )}
         <p className="text-[10.5px] text-slate-400 leading-snug">
